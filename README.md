@@ -42,29 +42,23 @@
 ### Landing Page & Live Noticeboard
 ![Campus Lost & Found Landing Page](docs/screenshots/01-landing-home.png)
 
-### Discover Board (Light & Dark Themes)
-<table>
-  <tr>
-    <td><strong>Light Mode Feed</strong><br/><img src="docs/screenshots/02-discover-grid.png" alt="Discover Board Light Mode" /></td>
-    <td><strong>Dark Mode Feed</strong><br/><img src="docs/screenshots/06-dark-mode.png" alt="Discover Board Dark Mode" /></td>
-  </tr>
-</table>
+### Discover Board (Light Mode)
+![Discover Board Light Mode](docs/screenshots/02-discover-grid.png)
 
-### Smart Matching & Security Desks Leaderboard
-<table>
-  <tr>
-    <td><strong>100% Smart Match Detection</strong><br/><img src="docs/screenshots/03-smart-match-modal.png" alt="Smart Match Item Modal" /></td>
-    <td><strong>Handover Desks & Top Campus Helpers</strong><br/><img src="docs/screenshots/05-desks-leaderboard.png" alt="Desks and Top Campus Helpers Leaderboard" /></td>
-  </tr>
-</table>
+### Discover Board (Dark Mode)
+![Discover Board Dark Mode](docs/screenshots/06-dark-mode.png)
 
-### Interactive Campus Map, QR Flyer & Admin Command Console
-<table>
-  <tr>
-    <td><strong>Campus Map & Nearest Security Desk</strong><br/><img src="docs/screenshots/04-campus-map.png" alt="Interactive Campus Map with Nearest Desk and Item Pin Popup" /></td>
-    <td><strong>Printable QR Notice Flyer</strong><br/><img src="docs/screenshots/07-qr-poster.png" alt="Printable QR Campus Notice Flyer Modal" /></td>
-  </tr>
-</table>
+### 100% Smart Match Detection Modal
+![Smart Match Item Modal](docs/screenshots/03-smart-match-modal.png)
+
+### Interactive Campus Map & Nearest Security Desk
+![Interactive Campus Map with Nearest Desk and Item Pin Popup](docs/screenshots/04-campus-map.png)
+
+### Handover Desks & Top Campus Helpers Leaderboard
+![Handover Desks and Top Campus Helpers Leaderboard](docs/screenshots/05-desks-leaderboard.png)
+
+### Printable QR Notice Flyer
+![Printable QR Campus Notice Flyer Modal](docs/screenshots/07-qr-poster.png)
 
 ### Admin Operations & Analytics Console
 ![Admin Operations Overview & Analytics](docs/screenshots/08-admin-overview.png)
