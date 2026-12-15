@@ -1,0 +1,26 @@
+# Build & IDE
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+
+# Confidential Database & Local Secrets
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+.env
+.env.*
+!.env.example
+application-local.properties
+application-prod.properties
+application-secrets.properties
+
+# User-uploaded media & local backups (confidential / runtime)
+uploads/
+backend/uploads/
+backups/
+backend/backups/
+*.bak

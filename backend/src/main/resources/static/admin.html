@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Console · Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/campus-lost-and-found.css?v=20261220" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: calc(100vh - 65px);
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .admin-rail {
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-elevated);
+    }
+    .rail-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .rail-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .rail-btn.active { background: var(--campus-blue-soft); color: var(--campus-blue); }
+    .admin-main { padding: 26px; display: grid; gap: 22px; align-content: start; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    .chart-box { position: relative; height: 290px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .data-table th, .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    .data-table th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 2500; background: rgba(7, 11, 20, 0.86);
+      display: grid; place-items: center; cursor: zoom-out;
+    }
+    .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 14px; }
+    @media (max-width: 960px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group" onclick="window.location='index.html'">
+        <div class="brand-badge">CLF</div>
+        <div class="brand-text">
+          <h1>Campus Lost &amp; Found <span class="campus-pill">Admin Console</span></h1>
+          <span class="sub">Campus Lost &amp; Found Operations</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="adminWho" style="font-size:0.84rem;font-weight:600;color:var(--text-secondary);"></span>
+        <button class="icon-btn" id="btnThemeToggle" title="Toggle Theme">Dark</button>
+        <a href="index.html" class="btn">← Back to Portal</a>
+        <button class="btn danger" id="btnLogout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-rail">
+      <button class="rail-btn active" data-sec="secOverview">Overview &amp; Analytics</button>
+      <button class="rail-btn" data-sec="secClaims">Claims Queue <span id="pendingBadge" class="campus-pill hidden">0</span></button>
+      <button class="rail-btn" data-sec="secItems">All Items</button>
+      <button class="rail-btn" data-sec="secUsers">Campus Users</button>
+      <button class="rail-btn" data-sec="secAudit">Audit Log</button>
+    </aside>
+
+    <main class="admin-main">
+      <!-- OVERVIEW -->
+      <section id="secOverview" class="admin-sec">
+        <div class="section-head">
+          <div>
+            <h2>Operations Overview</h2>
+            <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.88rem;">Reports, zone distribution, and claim review status.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="btnExportItems">Export Items CSV</button>
+            <button class="btn" id="btnExportClaims">Export Claims CSV</button>
+            <button class="btn gold" id="btnOpenBroadcast">Broadcast Notice</button>
+            <button class="btn primary" id="btnRefreshAll">Refresh</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="telemetry-card">
+            <div class="telemetry-label">Total Users</div>
+            <div class="telemetry-val" id="kpiUsers">—</div>
+            <div class="telemetry-sub" id="kpiAdmins">—</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-label">Active Lost</div>
+            <div class="telemetry-val" style="color:var(--lost);" id="kpiLost">—</div>
+            <div class="telemetry-sub">Open student reports</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-label">Found Waiting</div>
+            <div class="telemetry-val" style="color:var(--found);" id="kpiFound">—</div>
+            <div class="telemetry-sub">Ready at handover desks</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-label">Pending Claims</div>
+            <div class="telemetry-val" style="color:var(--campus-gold);" id="kpiPending">—</div>
+            <div class="telemetry-sub">Needs review</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-label">Recovery Rate</div>
+            <div class="telemetry-val" style="color:var(--campus-blue);" id="kpiRate">—</div>
+            <div class="telemetry-sub" id="kpiReunited">—</div>
+          </div>
+        </div>
+
+        <div class="charts-grid" style="margin-top:18px;">
+          <div class="panel-card">
+            <h3 style="margin-bottom:12px;">Status Distribution</h3>
+            <div class="chart-box"><canvas id="statusChart"></canvas></div>
+          </div>
+          <div class="panel-card">
+            <h3 style="margin-bottom:12px;">Campus Zone Hotspots</h3>
+            <div class="chart-box"><canvas id="zoneChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLAIMS -->
+      <section id="secClaims" class="admin-sec hidden">
+        <div class="section-head">
+          <h2>Claims Verification Queue</h2>
+        </div>
+        <div class="items-grid" id="adminClaimsGrid"></div>
+      </section>
+
+      <!-- ITEMS -->
+      <section id="secItems" class="admin-sec hidden">
+        <div class="section-head">
+          <h2>All Campus Items</h2>
+          <input id="adminItemSearch" placeholder="Filter by title, zone, or poster..." style="max-width:300px;" />
+        </div>
+        <div class="panel-card" style="overflow-x:auto;padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Zone &amp; Spot</th>
+                <th>Poster</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminItemsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="secUsers" class="admin-sec hidden">
+        <div class="section-head">
+          <h2>Campus Users Directory</h2>
+        </div>
+        <div class="panel-card" style="overflow-x:auto;padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Campus Email / NetID</th>
+                <th>Reg No &amp; Dept</th>
+                <th>Role</th>
+                <th>State</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AUDIT LOG -->
+      <section id="secAudit" class="admin-sec hidden">
+        <div class="section-head">
+          <h2>Security &amp; Moderation Audit Log</h2>
+        </div>
+        <div class="panel-card" style="overflow-x:auto;padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlgBroadcast">
+    <div class="modal-head">
+      <strong>Broadcast Campus Notice</strong>
+      <button class="btn sm ghost" id="btnCloseBroadcast">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Alert Title</label>
+        <input id="bcTitle" placeholder="e.g., Lost Hall Ticket Found at UB Desk" />
+      </div>
+      <div class="field">
+        <label>Message to all active campus accounts *</label>
+        <textarea id="bcMessage" placeholder="Enter urgent notice..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnCancelBroadcast">Cancel</button>
+      <button class="btn primary" id="btnSendBroadcast">Send Broadcast</button>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" popover="manual"></div>
+  <script src="js/admin.js?v=20261221"></script>
+</body>
+</html>

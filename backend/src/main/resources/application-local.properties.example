@@ -1,0 +1,6 @@
+# Copy to application-local.properties (gitignored) for local development
+spring.datasource.username=root
+spring.datasource.password=your_mysql_password
+app.jwt.secret=replace-with-a-32-plus-character-random-secret
+spring.mail.username=your_sender@gmail.com
+spring.mail.password=your_gmail_app_password
